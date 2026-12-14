@@ -1,0 +1,14 @@
+# Telegram HR bot (/opt/21asr_hr_bot, keeps running on its own). The app reads and writes
+# the bot's data folder (candidates.db + photos, resumes, portfolios) through the bot's
+# group, which already has write access there; nothing of the bot is changed.
+# The bot token is used only to send messages. See docs/DEPLOY.md, section 12.
+
+services:
+  app:
+    group_add: ["${HRBOT_GID:-988}"]
+    volumes:
+      - ${HRBOT_HOST_DIR:-/opt/21asr_hr_bot}/data:/hrbot/data
+    environment:
+      HRBOT_DIR: /hrbot
+      HRBOT_TOKEN: ${HRBOT_TOKEN:-}
+      HRBOT_COMPANY: ${HRBOT_COMPANY:-21-ASR Xizmatlar Markazi}

@@ -1,0 +1,4 @@
+# Shell scripts run inside Linux containers: keep LF line endings
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf
+Dockerfile text eol=lf

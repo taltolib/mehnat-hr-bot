@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* 21-ASR brand green (logo). Components use the "blue" scale as their primary colour. */
+  --color-blue-50: #f0f9f1;
+  --color-blue-100: #dcf2df;
+  --color-blue-200: #bbe5c1;
+  --color-blue-300: #8fd29a;
+  --color-blue-400: #5cb96c;
+  --color-blue-500: #34a049;
+  --color-blue-600: #1a8737;
+  --color-blue-700: #157031;
+  --color-blue-800: #145a2a;
+  --color-blue-900: #124a25;
+  --color-blue-950: #072a13;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f5f8f6;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Something waits for HR: the tile glows red until HR approves or rejects. */
+@keyframes hr-attention {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.55); border-color: rgb(248 113 113); }
+  50% { box-shadow: 0 0 0 7px rgb(220 38 38 / 0); border-color: rgb(220 38 38); }
+}
+.hr-attention {
+  animation: hr-attention 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-attention {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 0.35);
+    border-color: rgb(220 38 38);
+  }
+}
+
+/* The same for a table row (a request waiting for HR's decision). */
+@keyframes hr-attention-row {
+  0%, 100% { background-color: rgb(254 242 242); }
+  50% { background-color: rgb(254 202 202); }
+}
+.hr-attention-row {
+  animation: hr-attention-row 1.4s ease-in-out infinite;
+  box-shadow: inset 4px 0 0 rgb(220 38 38);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-attention-row {
+    animation: none;
+    background-color: rgb(254 226 226);
+  }
+}

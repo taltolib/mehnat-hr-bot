@@ -1,0 +1,13 @@
+# HTTPS reverse proxy. Caddy obtains and renews the certificate for {$DOMAIN}
+# automatically (the domain's DNS must point to this server, ports 80/443 open).
+{$DOMAIN} {
+	encode gzip zstd
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy app:3001
+}

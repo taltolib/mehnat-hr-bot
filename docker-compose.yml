@@ -1,0 +1,103 @@
+# Mehnat HR Portal on the customer's server:
+#   cp deploy/env.production.example .env   # fill in the values
+#   docker compose up -d --build
+#   docker compose exec app node server/src/create-admin.ts admin
+#
+# Services: PostgreSQL, the app, Caddy (HTTPS with automatic certificates),
+# and a daily backup of the database and uploaded files.
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mehnat_hr
+      POSTGRES_USER: mehnat_hr
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: ${TZ:-Asia/Tashkent}
+      PGTZ: ${TZ:-Asia/Tashkent}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mehnat_hr -d mehnat_hr"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mehnat_hr:${DB_PASSWORD}@db:5432/mehnat_hr
+      ALLOWED_ORIGINS: https://${DOMAIN:?set DOMAIN in .env}
+      SECURE_COOKIES: "true"
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-10}
+      TZ: ${TZ:-Asia/Tashkent}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELS: ${GEMINI_MODELS:-}
+      QUESTION_BANK_CLOSED: ${QUESTION_BANK_CLOSED:-42}
+      QUESTION_BANK_OPEN: ${QUESTION_BANK_OPEN:-8}
+      DAVOMAT_DATABASE_URL: ${DAVOMAT_DATABASE_URL:-}
+      DAVOMAT_SYNC_SECONDS: ${DAVOMAT_SYNC_SECONDS:-60}
+      TELEGRAM_GROUP_BOT_TOKEN: ${TELEGRAM_GROUP_BOT_TOKEN:-}
+      TELEGRAM_GROUP_CHAT_ID: ${TELEGRAM_GROUP_CHAT_ID:-}
+      TELEGRAM_TOPIC_DAVOMAT: ${TELEGRAM_TOPIC_DAVOMAT:-}
+      TELEGRAM_TOPIC_REYTING: ${TELEGRAM_TOPIC_REYTING:-}
+      TELEGRAM_TOPIC_NOMZODLAR: ${TELEGRAM_TOPIC_NOMZODLAR:-}
+      TELEGRAM_ATTENDANCE_NAMES: ${TELEGRAM_ATTENDANCE_NAMES:-true}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - uploads:/data/uploads
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: mehnat_hr
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: mehnat_hr
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_FILES_EVERY_DAYS: ${BACKUP_FILES_EVERY_DAYS:-10}
+      BACKUP_FILES_KEEP: ${BACKUP_FILES_KEEP:-3}
+      # Backups are encrypted with it (GPG, AES-256); keep a copy off the server too.
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      TZ: ${TZ:-Asia/Tashkent}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - uploads:/data/uploads:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+    entrypoint: ["bash", "/backup.sh", "--daemon"]
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:

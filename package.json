@@ -1,0 +1,53 @@
+{
+  "name": "mehnat-hr-portal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=127.0.0.1",
+    "dev:server": "tsx watch server/src/index.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server/src/index.ts",
+    "db:migrate": "node server/src/migrate.ts",
+    "create-admin": "node server/src/create-admin.ts",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit && tsc -p server --noEmit",
+    "test": "node --test --test-concurrency=1 server/tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/multipart": "^10.1.7",
+    "@fastify/rate-limit": "^11.2.2",
+    "@fastify/static": "^10.1.8",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "argon2": "^0.45.2",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.8",
+    "lucide-react": "^0.546.0",
+    "mammoth": "^1.13.0",
+    "motion": "^12.23.24",
+    "nodemailer": "^7.0.13",
+    "pdfjs-dist": "4.10.38",
+    "pdfkit": "^0.20.2",
+    "pg": "^8.23.1",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "unpdf": "^1.9.1",
+    "vite": "^8.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
