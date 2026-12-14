@@ -1,0 +1,9 @@
+# Local / shared-VM run without Caddy (ports 80/443 are not ours) and without HTTPS.
+#   docker compose -p <user> --env-file .env.docker -f docker-compose.yml -f compose.local.yml up -d --build db app
+services:
+  app:
+    ports:
+      - "127.0.0.1:11001:3001"
+    environment:
+      ALLOWED_ORIGINS: http://localhost:11001,http://127.0.0.1:11001
+      SECURE_COOKIES: "false"
