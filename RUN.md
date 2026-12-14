@@ -38,7 +38,20 @@ npm run build                      # interfeys -> dist/ (API uni o'zi beradi)
 npm start                          # API + interfeys: http://127.0.0.1:$PORT
 # Ishlab chiqish rejimi: npm run dev:server  va  npm run dev (vite, 3000-port, /api -> 3001)
 ```
-Docker Compose bilan (production): `docs/DEPLOY.md` ga qarang; bir VM da bir necha kishi bo'lsa `docker compose -p <foydalanuvchi_nomi> up -d --build`.
+### Docker Compose bilan (umumiy VM / lokal — Caddy siz)
+`docker-compose.yml` 80/443 portlarni egallaydi (Caddy, HTTPS). Umumiy VM da bu portlar boshqalarniki, shuning uchun `compose.local.yml` faqat `db` + `app` ni o'z portimizda ochadi:
+```bash
+cat > .env.docker <<E          # Git ga kirmaydi (.gitignore: .env*)
+DOMAIN=localhost:11001
+DB_PASSWORD=<tasodifiy_parol>
+TZ=Asia/Tashkent
+E
+docker compose -p cand2 --env-file .env.docker -f docker-compose.yml -f compose.local.yml up -d --build db app
+docker compose -p cand2 ps                    # app: healthy, 127.0.0.1:11001->3001
+docker compose -p cand2 logs app --tail 20    # "Migratsiya qo'llandi: ..." — migratsiyalar startda avtomatik
+docker compose -p cand2 exec app node server/src/create-admin.ts admin
+```
+Production (domen + HTTPS): `docs/DEPLOY.md`, `docker compose -p <nom> up -d --build`.
 
 ## Tekshirish
 ```bash
@@ -49,7 +62,7 @@ npm test                                  # 231 ta test
 Brauzerda: `http://127.0.0.1:$PORT` (masofadan: `ssh -L $PORT:127.0.0.1:$PORT ...`).
 
 ## To'xtatish
-`Ctrl+C` / `kill <pid>`; Docker: `docker compose -p <nom> down`. Test bazasini tozalash: `DROP DATABASE mehnat_hr_test`.
+`Ctrl+C` / `kill <pid>`; Docker: `docker compose -p cand2 down` (`-v` — baza tomini ham o'chiradi). Test bazasini tozalash: `DROP DATABASE mehnat_hr_test`.
 
 ## Ma'lum muammolar
 - **Node TypeScript'siz yig'ilgan** (Ubuntu paketidagi Node 22: `process.features.typescript=false`) -> `ERR_UNKNOWN_FILE_EXTENSION ".ts"`. Yechim: Node 24 yoki `export NODE_OPTIONS="--import tsx"`.
